@@ -1,3 +1,9 @@
+# Step 04: draws Supplementary Figure 1 (panels A to C) from the country allocation table.
+# Reads:  Data/processed/rcb_lamboll_1.5p50_allcountry_gt_co2ffi_terr_yearend.csv,
+#         Data/raw/countrygroups/R11.yaml.
+# Writes: Manuscript/Figures/figS1_eu_case_study_as_published.png.
+# Paper:  Supplementary Figure 1; SI text values -35.7 (EU27) and 82.5 (AFR).
+
 # Visualisation of European Union Case Study
 
 # LOAD PACKAGES AND FUNCTIONS --------------------------------------------------
@@ -8,6 +14,7 @@ p_load(readr, dplyr, tidyr, ggplot2, geomtextpath, here, patchwork)
 
 # options
 options(scipen = 999)
+pdf(NULL)  # null graphics device: printing the plot under Rscript writes no Rplots.pdf
 
 # Process arbitrary region-iso3c YAML file
 process_yaml_file <- function(file_path) {
@@ -44,7 +51,7 @@ process_yaml_file <- function(file_path) {
 # LOAD DATA --------------------------------------------------------------------
 
 #
-iso3c_r11 <- process_yaml_file(here("Data", "countrygroups", "R11.yaml")) %>% 
+iso3c_r11 <- process_yaml_file(here("Data", "raw", "countrygroups", "R11.yaml")) %>% 
   mutate(region =
            case_when(
              iso3c %in% c("AUT", "BEL", "BGR", "CYP", "CZE", "DEU", "DNK", "ESP", "EST", "FIN", 
@@ -54,7 +61,7 @@ iso3c_r11 <- process_yaml_file(here("Data", "countrygroups", "R11.yaml")) %>%
            ))
 
 # Load previously calculated remaining carbon budgets and aggregate to regions
-rcb1990_2023 <- read_csv(here("Data", "rcb_Lamboll_1.5p50_ALLCOUNTRY_gt_co2ffi_terr_yearend.csv")) %>% 
+rcb1990_2023 <- read_csv(here("Data", "processed", "rcb_lamboll_1.5p50_allcountry_gt_co2ffi_terr_yearend.csv")) %>% 
   filter(iso3c != "Bunkers") %>% 
   left_join(iso3c_r11) %>% 
   mutate(region = ifelse(is.na(region), "ROW", region),
@@ -123,4 +130,4 @@ c <- rcb1990_2023 %>%
 
 wrap_plots(wrap_plots(a,b, ncol = 2), c, ncol = 1)
 
-ggsave(here("fig1.png"), height = 8, width = 10)
+ggsave(here("Manuscript", "Figures", "figS1_eu_case_study_as_published.png"), height = 8, width = 10)
